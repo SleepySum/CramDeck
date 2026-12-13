@@ -1,0 +1,10 @@
+fastapi==0.115.12
+uvicorn[standard]==0.34.2
+python-multipart==0.0.20
+pymupdf==1.25.5
+google-genai==1.14.0
+scrapetube==2.5.1
+youtube-transcript-api==1.0.3
+pymongo==4.12.1
+python-dotenv==1.1.0
+pydantic==2.11.4

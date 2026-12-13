@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: cramdeck-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: FRONTEND_ORIGINS
+        value: https://cramdeck.vercel.app,https://cramdeck-sleepysums-projects.vercel.app,http://localhost:3000
