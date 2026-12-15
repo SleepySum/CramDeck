@@ -1,8 +1,9 @@
 "use client";
 
 import React from "react";
-import { Clock, Flame, Pause, Play, Plus, Zap } from "lucide-react";
+import { Clock, Flame, Pause, Play, Plus } from "lucide-react";
 import { formatCountdown, formatDurationMinutes } from "@/lib/time";
+import { CramDeckLogo } from "./CramDeckLogo";
 
 interface TopCommandBarProps {
   subject: string;
@@ -47,9 +48,7 @@ export function TopCommandBar({
         {/* Left: Logo + Subject Tile */}
         <div className="flex shrink-0 items-center gap-2 sm:min-w-0 sm:shrink sm:gap-3">
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
-            <div className="flex h-7 w-7 items-center justify-center border-[1.5px] border-[#1F311E] bg-[#1F311E] text-[#FAF7F6] sm:h-8 sm:w-8">
-              <Zap className="h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={1.75} />
-            </div>
+            <CramDeckLogo className="h-7 w-7 sm:h-8 sm:w-8" />
             <div className="flex flex-col leading-none">
               <span className="whitespace-nowrap text-[15px] font-normal tracking-tight text-[#1F311E] sm:text-[17px]">
                 cramdeck

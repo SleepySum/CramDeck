@@ -1,0 +1,25 @@
+<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="2" y="2" width="60" height="60" fill="#1F311E" stroke="#BF522A" stroke-width="3" />
+  <path d="M26.5 26.5 L37.5 37.5 M37.5 26.5 L26.5 37.5" stroke="#FAF7F6" stroke-width="1.9" stroke-linecap="round" />
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 41 23.5 L 18.5 12.3 Q 11.5 9.3 15.4 16.3 L 24.5 32" stroke="#D9ADCA" stroke-width="1.6" />
+    <path d="M 39.6 24.8 L 20.6 14.3 Q 13.6 11.3 17.5 18.3 L 26.6 32" stroke="#FAF7F6" stroke-width="1.2" stroke-opacity="0.75" />
+    <path d="M 38.2 26.1 L 22.7 16.3 Q 15.7 13.3 19.6 20.3 L 28.7 32" stroke="#FAF7F6" stroke-width="1.2" stroke-opacity="0.75" />
+    <path d="M 23 40.5 L 45.5 51.7 Q 52.5 54.7 48.6 47.7 L 39.5 32" stroke="#D9ADCA" stroke-width="1.6" />
+    <path d="M 24.4 39.2 L 43.4 49.7 Q 50.4 52.7 46.5 45.7 L 37.4 32" stroke="#FAF7F6" stroke-width="1.2" stroke-opacity="0.75" />
+    <path d="M 25.8 37.9 L 41.3 47.7 Q 48.3 50.7 44.4 43.7 L 35.3 32" stroke="#FAF7F6" stroke-width="1.2" stroke-opacity="0.75" />
+  </g>
+  <g stroke="#1F311E" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 26.6 32 L 17.5 45.7 Q 13.6 52.7 20.6 49.7 L 43.6 37.7" />
+    <path d="M 37.4 32 L 46.5 18.3 Q 50.4 11.3 43.4 14.3 L 20.4 26.3" />
+  </g>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 24.5 32 L 15.4 47.7 Q 11.5 54.7 18.5 51.7 L 45 39" stroke="#BF522A" stroke-width="1.8" />
+    <path d="M 26.6 32 L 17.5 45.7 Q 13.6 52.7 20.6 49.7 L 43.6 37.7" stroke="#FAF7F6" stroke-width="1.2" stroke-opacity="0.88" />
+    <path d="M 28.7 32 L 19.6 43.7 Q 15.7 50.7 22.7 47.7 L 42.2 36.4" stroke="#FAF7F6" stroke-width="1.2" stroke-opacity="0.88" />
+    <path d="M 39.5 32 L 48.6 16.3 Q 52.5 9.3 45.5 12.3 L 19 25" stroke="#BF522A" stroke-width="1.8" />
+    <path d="M 37.4 32 L 46.5 18.3 Q 50.4 11.3 43.4 14.3 L 20.4 26.3" stroke="#FAF7F6" stroke-width="1.2" stroke-opacity="0.88" />
+    <path d="M 35.3 32 L 44.4 20.3 Q 48.3 13.3 41.3 16.3 L 21.8 27.6" stroke="#FAF7F6" stroke-width="1.2" stroke-opacity="0.88" />
+  </g>
+  <path d="M27.2 27.2 L36.8 36.8 M36.8 27.2 L27.2 36.8" stroke="#FAF7F6" stroke-width="1.8" stroke-linecap="round" />
+</svg>

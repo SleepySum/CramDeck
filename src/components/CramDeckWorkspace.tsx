@@ -15,7 +15,6 @@ import {
   ChevronRight,
   ListChecks,
   Sparkles,
-  Zap,
 } from "lucide-react";
 import {
   MaxVideoLengthPref,
@@ -24,6 +23,7 @@ import {
   StudyTopic,
 } from "@/types/study";
 import { TopCommandBar } from "./TopCommandBar";
+import { CramDeckLogo } from "./CramDeckLogo";
 import { ModuleSidebar } from "./ModuleSidebar";
 import { SeekRequest, VideoStage } from "./VideoStage";
 import { CheatSheetPane } from "./CheatSheetPane";
@@ -413,12 +413,10 @@ export function CramDeckWorkspace() {
         <header className="border-b-[1.5px] border-[#1F311E] bg-[#FAF7F6]">
           <div className="h-1 w-full inspo-gradient-bar" />
           <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center border-[1.5px] border-[#1F311E] bg-[#1F311E] text-[#FAF7F6]">
-                <Zap className="h-4 w-4" strokeWidth={1.75} />
-              </div>
+            <div className="flex items-center gap-3">
+              <CramDeckLogo className="h-9 w-9" />
               <div className="flex flex-col leading-none">
-                <span className="text-[17px] font-normal tracking-tight text-[#1F311E]">
+                <span className="text-[18px] font-normal tracking-tight text-[#1F311E]">
                   cramdeck
                 </span>
                 <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.14em] text-[#BF522A]">
