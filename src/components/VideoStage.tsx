@@ -28,6 +28,8 @@ interface YTNamespace {
   Player: new (
     elementId: string,
     options: {
+      width?: string | number;
+      height?: string | number;
       videoId: string;
       playerVars?: Record<string, string | number>;
       events?: {
@@ -110,6 +112,8 @@ export function VideoStage({
       if (!el) return;
 
       playerRef.current = new YT.Player(playerContainerId, {
+        width: "100%",
+        height: "100%",
         videoId: topic.youtubeId,
         playerVars: {
           enablejsapi: 1,
@@ -220,6 +224,33 @@ export function VideoStage({
               </button>
             )}
           </div>
+
+          {topic.chapters.length > 0 && (
+            <div className="flex items-center gap-1.5 overflow-x-auto border-t border-[#1F311E]/20 bg-[#FAF7F6] px-3 py-1.5">
+              {topic.chapters.map((chapter) => {
+                const isSelected = activeTimestamp === chapter.timestampSeconds;
+                return (
+                  <button
+                    key={chapter.id}
+                    type="button"
+                    onClick={() => onSeek(chapter.timestampSeconds)}
+                    className={`shrink-0 inline-flex items-center gap-1 border border-[#1F311E] px-2 py-0.5 font-mono text-[10px] transition-colors cursor-pointer ${
+                      isSelected
+                        ? "bg-[#1F311E] text-white"
+                        : "bg-white text-[#1F311E]"
+                    }`}
+                  >
+                    <span className={isSelected ? "text-[#D9ADCA]" : "text-[#BF522A]"}>
+                      [{chapter.timestampFormatted}]
+                    </span>
+                    <span className="max-w-[130px] truncate font-sans font-medium">
+                      {chapter.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
     );

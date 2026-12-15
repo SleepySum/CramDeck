@@ -6,6 +6,7 @@ import {
   StudyTopic,
 } from "@/types/study";
 import { INITIAL_DBMS_PLAN } from "./dbms-sample";
+import { isReadableSyllabusLine } from "./pdf-extract";
 
 interface PresetCatalogEntry {
   keywords: RegExp;
@@ -393,9 +394,17 @@ export function generateLocalStudyPlan(req: GeneratePlanRequest): StudyPlan {
     }
 
     // Split comma-separated lists on a single line only if there are few lines total
+    if (!isReadableSyllabusLine(line)) {
+      continue;
+    }
+
+    if (topicCounter >= 12) {
+      break;
+    }
+
     if (lines.length <= 4 && line.includes(",")) {
       for (const chunk of line.split(",")) {
-        if (chunk.trim().length > 2) {
+        if (chunk.trim().length > 2 && isReadableSyllabusLine(chunk) && topicCounter < 12) {
           currentModule.topics.push(
             buildGeneratedTopic(
               chunk,

@@ -222,7 +222,7 @@ export function CheatSheetPane({
                           block.highYield ? "bg-[#BF522A]" : "bg-[#1F311E]"
                         }`}
                       />
-                      <div className="min-w-0 flex-1 text-xs leading-relaxed text-[#1F311E]">
+                      <div className="min-w-0 flex-1 break-words text-xs leading-relaxed text-[#1F311E]">
                         <strong className="font-semibold text-[#1F311E]">
                           {block.term}:
                         </strong>{" "}

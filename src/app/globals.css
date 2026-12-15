@@ -26,6 +26,16 @@ body {
   background-color: var(--bg-canvas);
   color: var(--ink-forest);
   max-width: 100vw;
+  overflow-x: clip;
+}
+
+/* Force YouTube IFrame API injected iframes to respect responsive 16:9 parent */
+[id^="yt-player-"],
+[id^="yt-player-"] iframe {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  display: block;
 }
 
 /* Custom thin scrollbars */
@@ -50,25 +60,31 @@ body {
 .inspo-tile {
   background-color: #ffffff;
   border: 1.5px solid #1f311e;
-  box-shadow: 4px 4px 0 0 #faf7f6, 5.5px 5.5px 0 0 #1f311e;
+  box-shadow: 3px 3px 0 0 #faf7f6, 4.5px 4.5px 0 0 #1f311e;
+}
+
+@media (min-width: 640px) {
+  .inspo-tile {
+    box-shadow: 4px 4px 0 0 #faf7f6, 5.5px 5.5px 0 0 #1f311e;
+  }
 }
 
 .inspo-tile-sage {
   background-color: #e5e7e3;
   border: 1.5px solid #1f311e;
-  box-shadow: 4px 4px 0 0 #faf7f6, 5.5px 5.5px 0 0 #1f311e;
+  box-shadow: 3px 3px 0 0 #faf7f6, 4.5px 4.5px 0 0 #1f311e;
 }
 
 .inspo-tile-blush {
   background-color: #efdcdc;
   border: 1.5px solid #1f311e;
-  box-shadow: 4px 4px 0 0 #ffffff, 5.5px 5.5px 0 0 #1f311e;
+  box-shadow: 3px 3px 0 0 #ffffff, 4.5px 4.5px 0 0 #1f311e;
 }
 
 .inspo-tile-mauve {
   background-color: rgba(217, 173, 202, 0.35);
   border: 1.5px solid #1f311e;
-  box-shadow: 4px 4px 0 0 #ffffff, 5.5px 5.5px 0 0 #1f311e;
+  box-shadow: 3px 3px 0 0 #ffffff, 4.5px 4.5px 0 0 #1f311e;
 }
 
 .inspo-tile-solid {

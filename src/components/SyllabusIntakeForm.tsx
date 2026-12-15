@@ -15,6 +15,7 @@ import { SYLLABUS_PRESETS } from "@/lib/syllabus-generator";
 import { INITIAL_DBMS_PLAN } from "@/lib/dbms-sample";
 import { generateStudyPlan } from "@/lib/api";
 import { formatDurationMinutes } from "@/lib/time";
+import { extractReadablePdfText } from "@/lib/pdf-extract";
 
 interface SyllabusIntakeFormProps {
   initialBudgetMinutes: number;
@@ -34,37 +35,37 @@ const VIDEO_LENGTH_OPTIONS: Array<{
   { value: "any", label: "Any", hint: "Full deep-dives" },
 ];
 
-async function extractTextFromFile(file: File): Promise<string> {
+async function extractTextFromFile(
+  file: File
+): Promise<{ text: string; notice?: string }> {
   const isPdf =
     file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
   const isImage = file.type.startsWith("image/");
 
   if (isImage) {
-    const cleanSubject = file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ");
-    return `Subject: ${cleanSubject}\nModule 1: Core Syllabus Topics\n- Core Definitions & Principles [HIGH YIELD]\n- Key Formulas & Worked Examples [HIGH YIELD]\n- Rapid Exam Revision & Edge Cases`;
+    const cleanSubject =
+      file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim() ||
+      "Exam Prep";
+    return {
+      text: `Subject: ${cleanSubject}\nModule 1: Core Syllabus Topics\n- Core Definitions & Principles [HIGH YIELD]\n- Key Formulas & Worked Examples [HIGH YIELD]\n- Rapid Exam Revision & Edge Cases`,
+      notice:
+        "Loaded starter modules from image filename. Edit or paste syllabus topics below, or connect the FastAPI backend for Gemini Vision OCR.",
+    };
   }
 
   if (!isPdf) {
-    return await file.text();
+    return { text: await file.text() };
   }
 
-  const buffer = await file.arrayBuffer();
-  const raw = new TextDecoder("latin1").decode(buffer);
-  const chunks: string[] = [];
-  const regex = /\(([^()\\]{3,120})\)/g;
-  let match: RegExpExecArray | null;
-  while ((match = regex.exec(raw)) !== null && chunks.length < 180) {
-    const candidate = match[1].replace(/[^\x20-\x7E]/g, " ").trim();
-    if (candidate.length >= 4 && /[a-zA-Z]{2,}/.test(candidate)) {
-      chunks.push(candidate);
-    }
+  const result = await extractReadablePdfText(file);
+  if (result.usedStarterFallback) {
+    return {
+      text: result.text,
+      notice:
+        "This PDF uses scanned images or custom font encoding. Loaded clean starter modules—edit or paste your syllabus text below.",
+    };
   }
-
-  if (chunks.length >= 3) {
-    return `Subject: ${file.name.replace(/\.pdf$/i, "")}\n${chunks.join("\n")}`;
-  }
-
-  return `Subject: ${file.name.replace(/\.pdf$/i, "")}\nModule 1: Core Syllabus Topics\n- Core Concepts & Definitions [HIGH YIELD]\n- Key Formulas & Exam Problems [HIGH YIELD]\n- Rapid Revision Summary`;
+  return { text: result.text };
 }
 
 export function SyllabusIntakeForm({
@@ -85,6 +86,7 @@ export function SyllabusIntakeForm({
   );
   const [isDragging, setIsDragging] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [fileNotice, setFileNotice] = useState<string | undefined>(undefined);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const handleFiles = async (files: FileList | null) => {
@@ -92,8 +94,9 @@ export function SyllabusIntakeForm({
     if (!file) return;
     setSelectedFile(file);
     setFileName(file.name);
-    const extracted = await extractTextFromFile(file);
-    setSyllabusText(extracted);
+    const { text, notice } = await extractTextFromFile(file);
+    setSyllabusText(text);
+    setFileNotice(notice);
   };
 
   const handleLoadDemo = () => {
@@ -166,6 +169,7 @@ export function SyllabusIntakeForm({
                 onClick={() => {
                   setSelectedFile(undefined);
                   setFileName(undefined);
+                  setFileNotice(undefined);
                   setSyllabusText(preset.text);
                 }}
                 className="border-[1.5px] border-[#1F311E] bg-[#FAF7F6] px-3 py-1 text-xs font-medium text-[#1F311E] transition-colors hover:bg-[#EFDCDC] cursor-pointer"
@@ -229,6 +233,13 @@ export function SyllabusIntakeForm({
           Supports .pdf, .txt, .md, images — or paste syllabus modules below
         </p>
       </div>
+
+      {fileNotice && (
+        <div className="border-[1.5px] border-[#1F311E] bg-[#EFDCDC] px-3 py-2 text-[11px] text-[#1F311E]">
+          <strong className="font-semibold text-[#BF522A]">Note: </strong>
+          {fileNotice}
+        </div>
+      )}
 
       {/* Direct Paste Textarea */}
       <div>

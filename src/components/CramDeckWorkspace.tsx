@@ -32,6 +32,7 @@ import { SyllabusModal } from "./SyllabusModal";
 import { SyllabusIntakeForm } from "./SyllabusIntakeForm";
 import { summarizeTopicVideo } from "@/lib/api";
 import { formatDurationMinutes } from "@/lib/time";
+import { isReadableSyllabusLine } from "@/lib/pdf-extract";
 
 const STORAGE_KEYS = {
   plan: "cramdeck_plan_v1",
@@ -48,7 +49,17 @@ function readStoredPlan(): StudyPlan | null {
     const raw = window.localStorage.getItem(STORAGE_KEYS.plan);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as StudyPlan;
-    return parsed?.modules?.length ? parsed : null;
+    if (!parsed?.modules?.length) return null;
+    const allTopics = parsed.modules.flatMap((m) => m.topics);
+    if (allTopics.length === 0) return null;
+    const unreadable = allTopics.filter(
+      (t) => !isReadableSyllabusLine(t.title)
+    ).length;
+    if (unreadable > allTopics.length / 2) {
+      window.localStorage.removeItem(STORAGE_KEYS.plan);
+      return null;
+    }
+    return parsed;
   } catch {
     return null;
   }
@@ -437,8 +448,9 @@ export function CramDeckWorkspace() {
       />
 
       {/* DESKTOP 16:9 WORKSPACE */}
-      <main className="hidden lg:flex mx-auto w-full max-w-[1680px] flex-1 gap-5 p-4 h-[calc(100vh-3.75rem)] overflow-hidden">
-        <div className="w-[290px] xl:w-[310px] shrink-0 h-full pb-1.5">
+      {/* 3-Column Widescreen Desktop Workspace (>= xl / 1280px) */}
+      <main className="hidden xl:flex mx-auto w-full max-w-[1680px] flex-1 gap-5 p-4 h-[calc(100vh-3.75rem)] overflow-hidden">
+        <div className="w-[295px] 2xl:w-[310px] shrink-0 h-full pb-1.5">
           <ModuleSidebar
             modules={plan.modules}
             activeTopicId={activeTopic.id}
@@ -457,7 +469,37 @@ export function CramDeckWorkspace() {
           />
         </div>
 
-        <div className="w-[395px] xl:w-[445px] 2xl:w-[495px] shrink-0 h-full pb-1.5">
+        <div className="w-[420px] 2xl:w-[495px] shrink-0 h-full pb-1.5">
+          <CheatSheetPane
+            topic={activeTopic}
+            panicMode={panicMode}
+            isSummarizing={summarizingTopicId === activeTopic.id}
+            onTogglePanicMode={() => setPanicMode((v) => !v)}
+            onSeekTimestamp={handleSeek}
+            includeQuiz={true}
+          />
+        </div>
+      </main>
+
+      {/* 2-Column Tablet / Compact Laptop Workspace (1024px - 1279px) */}
+      <main className="hidden lg:flex xl:hidden mx-auto w-full max-w-[1280px] flex-1 gap-4 p-4 h-[calc(100vh-3.75rem)] overflow-hidden">
+        <div className="w-[275px] shrink-0 h-full pb-1.5">
+          <ModuleSidebar
+            modules={plan.modules}
+            activeTopicId={activeTopic.id}
+            budgetMinutes={plan.budgetMinutes}
+            onSelectTopic={handleSelectTopic}
+            onToggleComplete={handleToggleComplete}
+          />
+        </div>
+
+        <div className="flex-1 min-w-0 h-full overflow-y-auto pr-1.5 pb-4 space-y-5">
+          <VideoStage
+            topic={activeTopic}
+            seekRequest={seekRequest}
+            onSeek={handleSeek}
+            onToggleComplete={handleToggleComplete}
+          />
           <CheatSheetPane
             topic={activeTopic}
             panicMode={panicMode}
