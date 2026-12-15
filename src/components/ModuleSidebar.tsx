@@ -227,7 +227,7 @@ export function ModuleSidebar({
                     return (
                       <div
                         key={topic.id}
-                        className={`group flex items-start gap-2 border-[1.5px] px-2.5 py-2 transition-all ${
+                        className={`group flex scroll-mt-[380px] items-start gap-2 border-[1.5px] px-2.5 py-2 transition-all lg:scroll-mt-4 ${
                           isActive
                             ? "border-[#1F311E] bg-[#EFDCDC] shadow-[2px_2px_0_0_#1F311E]"
                             : "border-[#1F311E]/35 bg-[#FAF7F6] hover:border-[#1F311E] hover:bg-white"
