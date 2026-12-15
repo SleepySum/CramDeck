@@ -43,6 +43,31 @@ const STORAGE_KEYS = {
 
 const emptySubscribe = () => () => {};
 
+type ViewportMode = "desktop" | "tablet" | "mobile";
+
+function subscribeViewport(callback: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  const mqXl = window.matchMedia("(min-width: 1280px)");
+  const mqLg = window.matchMedia("(min-width: 1024px)");
+  mqXl.addEventListener("change", callback);
+  mqLg.addEventListener("change", callback);
+  return () => {
+    mqXl.removeEventListener("change", callback);
+    mqLg.removeEventListener("change", callback);
+  };
+}
+
+function getViewportSnapshot(): ViewportMode {
+  if (typeof window === "undefined") return "desktop";
+  if (window.matchMedia("(min-width: 1280px)").matches) return "desktop";
+  if (window.matchMedia("(min-width: 1024px)").matches) return "tablet";
+  return "mobile";
+}
+
+function getServerViewportSnapshot(): ViewportMode {
+  return "desktop";
+}
+
 function readStoredPlan(): StudyPlan | null {
   if (typeof window === "undefined") return null;
   try {
@@ -104,6 +129,11 @@ export function CramDeckWorkspace() {
     emptySubscribe,
     () => true,
     () => false
+  );
+  const viewportMode = useSyncExternalStore(
+    subscribeViewport,
+    getViewportSnapshot,
+    getServerViewportSnapshot
   );
 
   const [plan, setPlan] = useState<StudyPlan | null>(() => readStoredPlan());
@@ -447,72 +477,76 @@ export function CramDeckWorkspace() {
         onOpenSyllabusModal={() => setIsSyllabusModalOpen(true)}
       />
 
-      {/* DESKTOP 16:9 WORKSPACE */}
-      {/* 3-Column Widescreen Desktop Workspace (>= xl / 1280px) */}
-      <main className="hidden xl:flex mx-auto w-full max-w-[1680px] flex-1 gap-5 p-4 h-[calc(100vh-3.75rem)] overflow-hidden">
-        <div className="w-[295px] 2xl:w-[310px] shrink-0 h-full pb-1.5">
-          <ModuleSidebar
-            modules={plan.modules}
-            activeTopicId={activeTopic.id}
-            budgetMinutes={plan.budgetMinutes}
-            onSelectTopic={handleSelectTopic}
-            onToggleComplete={handleToggleComplete}
-          />
-        </div>
+      {/* DESKTOP 16:9 WORKSPACE (>= 1280px) */}
+      {viewportMode === "desktop" && (
+        <main className="mx-auto flex h-[calc(100vh-3.75rem)] w-full max-w-[1680px] flex-1 gap-5 overflow-hidden p-4">
+          <div className="h-full w-[295px] shrink-0 pb-1.5 2xl:w-[310px]">
+            <ModuleSidebar
+              modules={plan.modules}
+              activeTopicId={activeTopic.id}
+              budgetMinutes={plan.budgetMinutes}
+              onSelectTopic={handleSelectTopic}
+              onToggleComplete={handleToggleComplete}
+            />
+          </div>
 
-        <div className="flex-1 min-w-0 h-full pb-1.5">
-          <VideoStage
-            topic={activeTopic}
-            seekRequest={seekRequest}
-            onSeek={handleSeek}
-            onToggleComplete={handleToggleComplete}
-          />
-        </div>
+          <div className="h-full min-w-0 flex-1 pb-1.5">
+            <VideoStage
+              topic={activeTopic}
+              seekRequest={seekRequest}
+              onSeek={handleSeek}
+              onToggleComplete={handleToggleComplete}
+            />
+          </div>
 
-        <div className="w-[420px] 2xl:w-[495px] shrink-0 h-full pb-1.5">
-          <CheatSheetPane
-            topic={activeTopic}
-            panicMode={panicMode}
-            isSummarizing={summarizingTopicId === activeTopic.id}
-            onTogglePanicMode={() => setPanicMode((v) => !v)}
-            onSeekTimestamp={handleSeek}
-            includeQuiz={true}
-          />
-        </div>
-      </main>
+          <div className="h-full w-[420px] shrink-0 pb-1.5 2xl:w-[495px]">
+            <CheatSheetPane
+              topic={activeTopic}
+              panicMode={panicMode}
+              isSummarizing={summarizingTopicId === activeTopic.id}
+              onTogglePanicMode={() => setPanicMode((v) => !v)}
+              onSeekTimestamp={handleSeek}
+              includeQuiz={true}
+            />
+          </div>
+        </main>
+      )}
 
-      {/* 2-Column Tablet / Compact Laptop Workspace (1024px - 1279px) */}
-      <main className="hidden lg:flex xl:hidden mx-auto w-full max-w-[1280px] flex-1 gap-4 p-4 h-[calc(100vh-3.75rem)] overflow-hidden">
-        <div className="w-[275px] shrink-0 h-full pb-1.5">
-          <ModuleSidebar
-            modules={plan.modules}
-            activeTopicId={activeTopic.id}
-            budgetMinutes={plan.budgetMinutes}
-            onSelectTopic={handleSelectTopic}
-            onToggleComplete={handleToggleComplete}
-          />
-        </div>
+      {/* TABLET / COMPACT LAPTOP WORKSPACE (1024px - 1279px) */}
+      {viewportMode === "tablet" && (
+        <main className="mx-auto flex h-[calc(100vh-3.75rem)] w-full max-w-[1280px] flex-1 gap-4 overflow-hidden p-4">
+          <div className="h-full w-[275px] shrink-0 pb-1.5">
+            <ModuleSidebar
+              modules={plan.modules}
+              activeTopicId={activeTopic.id}
+              budgetMinutes={plan.budgetMinutes}
+              onSelectTopic={handleSelectTopic}
+              onToggleComplete={handleToggleComplete}
+            />
+          </div>
 
-        <div className="flex-1 min-w-0 h-full overflow-y-auto pr-1.5 pb-4 space-y-5">
-          <VideoStage
-            topic={activeTopic}
-            seekRequest={seekRequest}
-            onSeek={handleSeek}
-            onToggleComplete={handleToggleComplete}
-          />
-          <CheatSheetPane
-            topic={activeTopic}
-            panicMode={panicMode}
-            isSummarizing={summarizingTopicId === activeTopic.id}
-            onTogglePanicMode={() => setPanicMode((v) => !v)}
-            onSeekTimestamp={handleSeek}
-            includeQuiz={true}
-          />
-        </div>
-      </main>
+          <div className="h-full min-w-0 flex-1 space-y-5 overflow-y-auto pb-4 pr-1.5">
+            <VideoStage
+              topic={activeTopic}
+              seekRequest={seekRequest}
+              onSeek={handleSeek}
+              onToggleComplete={handleToggleComplete}
+            />
+            <CheatSheetPane
+              topic={activeTopic}
+              panicMode={panicMode}
+              isSummarizing={summarizingTopicId === activeTopic.id}
+              onTogglePanicMode={() => setPanicMode((v) => !v)}
+              onSeekTimestamp={handleSeek}
+              includeQuiz={true}
+            />
+          </div>
+        </main>
+      )}
 
-      {/* MOBILE 9:16 VERTICAL POCKET CRAMMER */}
-      <main className="flex lg:hidden flex-1 flex-col pb-20">
+      {/* MOBILE 9:16 VERTICAL POCKET CRAMMER (< 1024px) */}
+      {viewportMode === "mobile" && (
+        <main className="flex flex-1 flex-col pb-20">
         <div className="sticky top-[60px] z-30">
           <VideoStage
             topic={activeTopic}
@@ -650,7 +684,8 @@ export function CramDeckWorkspace() {
             </button>
           </div>
         </nav>
-      </main>
+        </main>
+      )}
 
       <SyllabusModal
         isOpen={isSyllabusModalOpen}

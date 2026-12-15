@@ -20,6 +20,8 @@ export interface SeekRequest {
 interface YTPlayerInstance {
   seekTo: (seconds: number, allowSeekAhead?: boolean) => void;
   playVideo: () => void;
+  pauseVideo: () => void;
+  stopVideo: () => void;
   loadVideoById: (videoId: string) => void;
   destroy: () => void;
 }
@@ -140,6 +142,7 @@ export function VideoStage({
       cancelled = true;
       isReadyRef.current = false;
       try {
+        playerRef.current?.stopVideo?.();
         playerRef.current?.destroy();
       } catch {
         // Ignore teardown issues
