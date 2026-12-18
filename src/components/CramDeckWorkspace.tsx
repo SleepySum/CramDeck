@@ -21,6 +21,7 @@ import {
   MobileTab,
   StudyPlan,
   StudyTopic,
+  SummarizeVideoResponse,
 } from "@/types/study";
 import { TopCommandBar } from "./TopCommandBar";
 import { CramDeckLogo } from "./CramDeckLogo";
@@ -33,6 +34,7 @@ import { SyllabusIntakeForm } from "./SyllabusIntakeForm";
 import { summarizeTopicVideo } from "@/lib/api";
 import { formatDurationMinutes } from "@/lib/time";
 import { isReadableSyllabusLine } from "@/lib/pdf-extract";
+import { sanitizeStudyPlan } from "@/lib/validation";
 
 const STORAGE_KEYS = {
   plan: "cramdeck_plan_v1",
@@ -68,13 +70,42 @@ function getServerViewportSnapshot(): ViewportMode {
   return "desktop";
 }
 
+function mergeTopicSummary(
+  topic: StudyTopic,
+  summary: SummarizeVideoResponse | null
+): StudyTopic {
+  if (!summary) {
+    return { ...topic, notesLoaded: true };
+  }
+  return {
+    ...topic,
+    notesLoaded: true,
+    chapters:
+      Array.isArray(summary.chapters) && summary.chapters.length > 0
+        ? summary.chapters
+        : topic.chapters,
+    summaryLine: summary.summaryLine || topic.summaryLine,
+    notes:
+      Array.isArray(summary.notes) && summary.notes.length > 0
+        ? summary.notes
+        : topic.notes,
+    quiz:
+      Array.isArray(summary.quiz) && summary.quiz.length > 0
+        ? summary.quiz
+        : topic.quiz,
+  };
+}
+
 function readStoredPlan(): StudyPlan | null {
   if (typeof window === "undefined") return null;
   try {
     const raw = window.localStorage.getItem(STORAGE_KEYS.plan);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as StudyPlan;
-    if (!parsed?.modules?.length) return null;
+    const parsed = sanitizeStudyPlan(JSON.parse(raw));
+    if (!parsed?.modules?.length) {
+      window.localStorage.removeItem(STORAGE_KEYS.plan);
+      return null;
+    }
     const allTopics = parsed.modules.flatMap((m) => m.topics);
     if (allTopics.length === 0) return null;
     const unreadable = allTopics.filter(
@@ -268,22 +299,6 @@ export function CramDeckWorkspace() {
         setSummarizingTopicId(topicId);
         void summarizeTopicVideo(target, plan.subject).then((summary) => {
           setSummarizingTopicId((curr) => (curr === topicId ? null : curr));
-          if (!summary) {
-            setPlan((prev) => {
-              if (!prev) return prev;
-              return {
-                ...prev,
-                modules: prev.modules.map((m) => ({
-                  ...m,
-                  topics: m.topics.map((t) =>
-                    t.id === topicId ? { ...t, notesLoaded: true } : t
-                  ),
-                })),
-              };
-            });
-            return;
-          }
-
           setPlan((prev) => {
             if (!prev) return prev;
             return {
@@ -291,18 +306,7 @@ export function CramDeckWorkspace() {
               modules: prev.modules.map((m) => ({
                 ...m,
                 topics: m.topics.map((t) =>
-                  t.id === topicId
-                    ? {
-                        ...t,
-                        notesLoaded: true,
-                        chapters: summary.chapters.length
-                          ? summary.chapters
-                          : t.chapters,
-                        summaryLine: summary.summaryLine || t.summaryLine,
-                        notes: summary.notes.length ? summary.notes : t.notes,
-                        quiz: summary.quiz.length ? summary.quiz : t.quiz,
-                      }
-                    : t
+                  t.id === topicId ? mergeTopicSummary(t, summary) : t
                 ),
               })),
             };
@@ -373,18 +377,7 @@ export function CramDeckWorkspace() {
               modules: prev.modules.map((m) => ({
                 ...m,
                 topics: m.topics.map((t) =>
-                  t.id === firstTopic.id
-                    ? {
-                        ...t,
-                        notesLoaded: true,
-                        chapters: summary.chapters.length
-                          ? summary.chapters
-                          : t.chapters,
-                        summaryLine: summary.summaryLine || t.summaryLine,
-                        notes: summary.notes.length ? summary.notes : t.notes,
-                        quiz: summary.quiz.length ? summary.quiz : t.quiz,
-                      }
-                    : t
+                  t.id === firstTopic.id ? mergeTopicSummary(t, summary) : t
                 ),
               })),
             };

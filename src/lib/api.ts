@@ -5,13 +5,17 @@ import {
   SummarizeVideoResponse,
 } from "@/types/study";
 import { generateLocalStudyPlan } from "./syllabus-generator";
+import {
+  sanitizeStudyPlan,
+  sanitizeSummarizeResponse,
+} from "./validation";
 
 const FASTAPI_BASE_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
 
 /**
  * Calls POST /api/generate-plan on the FastAPI + Gemini backend when
  * NEXT_PUBLIC_API_URL is configured, falling back seamlessly to the local
- * syllabus parser when running standalone.
+ * syllabus parser when running standalone or if response validation fails.
  */
 export async function generateStudyPlan(
   request: GeneratePlanRequest
@@ -32,8 +36,11 @@ export async function generateStudyPlan(
       });
 
       if (response.ok) {
-        const plan = (await response.json()) as StudyPlan;
-        return { plan: { ...plan, source: "backend" }, source: "backend" };
+        const rawJson: unknown = await response.json();
+        const validatedPlan = sanitizeStudyPlan(rawJson);
+        if (validatedPlan) {
+          return { plan: { ...validatedPlan, source: "backend" }, source: "backend" };
+        }
       }
     } catch {
       // Fallback to local engine if backend is offline or unreachable
@@ -73,7 +80,8 @@ export async function summarizeTopicVideo(
     });
 
     if (!response.ok) return null;
-    return (await response.json()) as SummarizeVideoResponse;
+    const rawJson: unknown = await response.json();
+    return sanitizeSummarizeResponse(rawJson);
   } catch {
     return null;
   }
